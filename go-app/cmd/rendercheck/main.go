@@ -64,56 +64,40 @@ func main() {
 	}
 	copy(stats.Stats4Site[:], rows)
 
-	// the rollup: its own figures, compared with fixture rows that carry
-	// display strings but no numbers - so the comparison falls to n/a, which is
-	// the branch whose explanatory notes stress the page layout most
-	stats.Rollup = types.BuildRollup(types.SiteStatsType{
-		Site: types.RollupSiteID, HasTraffic: true,
-		Visitors7d: "4.912", Visitors7dNr: 4912, PageViews7d: "15.380", PageViews7dNr: 15380,
-		Visitors30d: "20.004", Visitors30dNr: 20004, PageViews30d: "61.215", PageViews30dNr: 61215,
-		Visitors12m: types.NotAvailable, PageViews12m: types.NotAvailable,
-	}, rows, types.Arc42properties[:], time.Date(2026, 9, 14, 12, 0, 0, 0, time.UTC))
-
-	// the maintainers-only rollup page (ADR-0022): a complete document served
-	// from the service's host, so every link into the site must be absolute
+	// the maintainers-only registrations page (ADR-0022, ADR-0025): a complete
+	// document served from the service's host, so every link into the site
+	// must be absolute
 	const fixtureSiteBaseURL = "https://status.arc42.org"
-	rollupPath := filepath.Join(outDir, "rollupPage.html")
-	rollupHTML := render("internal/api/rollupPage.gohtml", rollupPath, types.RollupPageData{
-		Rollup:              stats.Rollup,
+	regPath := filepath.Join(outDir, "registrationsPage.html")
+	regHTML := render("internal/api/registrationsPage.gohtml", regPath, types.RegistrationsPageData{
 		RegistrationOrigins: fixtureRegistrationOrigins(),
 		LastUpdatedString:   stats.LastUpdatedString,
 		Login:               "octocat",
 		SiteBaseURL:         fixtureSiteBaseURL,
-		ShareURL:            "https://plausible.io/share/rollup.arc42.com?auth=fixture",
 	})
 
-	// the rollup page again, with every registration-origins cut present but
-	// empty: no visit in the rollup has reached the registration page yet.
+	// the registrations page again, with every cut present but empty: no
+	// visit has reached either registration page.
 	// A second full rendered variant, following the tiles-allclear.html /
 	// siteAvailability-unmonitored.html precedent below, rather than a
 	// one-off field flip inside the main fixture.
-	rollupNoRegPath := filepath.Join(outDir, "rollupPage-noregistrations.html")
-	rollupNoRegHTML := render("internal/api/rollupPage.gohtml", rollupNoRegPath, types.RollupPageData{
-		Rollup:              stats.Rollup,
+	regEmptyPath := filepath.Join(outDir, "registrationsPage-noregistrations.html")
+	regEmptyHTML := render("internal/api/registrationsPage.gohtml", regEmptyPath, types.RegistrationsPageData{
 		RegistrationOrigins: fixtureRegistrationOriginsEmpty(),
 		LastUpdatedString:   stats.LastUpdatedString,
 		Login:               "octocat",
 		SiteBaseURL:         fixtureSiteBaseURL,
-		ShareURL:            "https://plausible.io/share/rollup.arc42.com?auth=fixture",
 	})
 
-	// the rollup page a third time, with all three registration-origins cuts
-	// failed: the case Important-1 fixed - no zero stands in for unknown, so
+	// the registrations page a third time, with every cut failed: the case Important-1 fixed - no zero stands in for unknown, so
 	// TotalVisits is 0 and SmallSample is false, and neither "Too small to
 	// generalise from" nor "0 visits" may appear anywhere in the section.
-	rollupAllFailedPath := filepath.Join(outDir, "rollupPage-allfailed.html")
-	rollupAllFailedHTML := render("internal/api/rollupPage.gohtml", rollupAllFailedPath, types.RollupPageData{
-		Rollup:              stats.Rollup,
+	regAllFailedPath := filepath.Join(outDir, "registrationsPage-allfailed.html")
+	regAllFailedHTML := render("internal/api/registrationsPage.gohtml", regAllFailedPath, types.RegistrationsPageData{
 		RegistrationOrigins: fixtureRegistrationOriginsAllFailed(),
 		LastUpdatedString:   stats.LastUpdatedString,
 		Login:               "octocat",
 		SiteBaseURL:         fixtureSiteBaseURL,
-		ShareURL:            "https://plausible.io/share/rollup.arc42.com?auth=fixture",
 	})
 
 	tablePath := filepath.Join(outDir, "table.html")
@@ -210,15 +194,15 @@ func main() {
 	fmt.Printf("rendered %s\n", availPath)
 	fmt.Printf("rendered %s\n", availNonePath)
 	fmt.Printf("rendered %s\n", availHostlessPath)
-	fmt.Printf("rendered %s\n", rollupPath)
-	fmt.Printf("rendered %s\n", rollupNoRegPath)
-	fmt.Printf("rendered %s\n", rollupAllFailedPath)
+	fmt.Printf("rendered %s\n", regPath)
+	fmt.Printf("rendered %s\n", regEmptyPath)
+	fmt.Printf("rendered %s\n", regAllFailedPath)
 
 	tableOK := checkTableColumns(tableHTML)
-	linksOK := checkAbsoluteLinks(rollupHTML, fixtureSiteBaseURL)
-	linksOK = checkAbsoluteLinks(rollupNoRegHTML, fixtureSiteBaseURL) && linksOK
-	linksOK = checkAbsoluteLinks(rollupAllFailedHTML, fixtureSiteBaseURL) && linksOK
-	noZeroOK := checkNoZeroForUnknown(rollupAllFailedHTML)
+	linksOK := checkAbsoluteLinks(regHTML, fixtureSiteBaseURL)
+	linksOK = checkAbsoluteLinks(regEmptyHTML, fixtureSiteBaseURL) && linksOK
+	linksOK = checkAbsoluteLinks(regAllFailedHTML, fixtureSiteBaseURL) && linksOK
+	noZeroOK := checkNoZeroForUnknown(regAllFailedHTML)
 	if !tableOK || !linksOK || !noZeroOK {
 		os.Exit(1)
 	}
@@ -261,20 +245,16 @@ func fixtureRows() []types.SiteStatsType {
 // The registration-origins fixtures mirror production
 // (internal/statsv2/registrationOrigins.go's trainingsTarget and
 // germanTarget) exactly: same headings, same cut titles in the same order,
-// same notes. That way rendercheck renders what ships - in particular a table
-// of entry-page rows under the host-less-path warning for the rollup block,
-// and the not-in-the-rollup wording for arc42.de.
-const (
-	fixtureTrainingsEntryNote = "Paths carry no host name here: \"/\" is the front page of whichever member site the visit started on."
-	fixtureGermanSourceNote   = "arc42.de is not in the rollup, so a reader who comes over from another arc42 site starts a new visit here, and that site is listed as the source."
-)
+// same notes. That way rendercheck renders what ships - in particular the
+// source tables under the arrival note that both blocks carry.
+const fixtureArrivalNote = "A reader who comes over from another arc42 site starts a new visit here, and that site is listed as the source; the page they came from is not recorded."
 
 // fixtureTrainingsBlock is the English-courses block shell, cuts left to the caller.
 func fixtureTrainingsBlock(cuts []types.OriginCut, totalVisits int, smallSample bool) types.RegistrationOrigins {
 	return types.RegistrationOrigins{
 		Heading: "English courses: trainings.arc42.org", Site: "trainings.arc42.org", Page: "/registration/",
-		Window: "all time in the rollup", InRollup: true, JoinedOn: "2026-09-15",
-		Cuts: cuts, TotalVisits: totalVisits, SmallSample: smallSample,
+		Window: "the last 12 months",
+		Cuts:   cuts, TotalVisits: totalVisits, SmallSample: smallSample,
 	}
 }
 
@@ -288,28 +268,27 @@ func fixtureGermanBlock(cuts []types.OriginCut, totalVisits int, smallSample boo
 }
 
 // fixtureRegistrationOrigins exercises every branch of the "Where
-// registrations start" section across both blocks: the rollup block is a small
-// sample with a join date, one cut with rows and production's note, one with
-// rows and no note, and one whose query failed; the arc42.de block is a large
-// sample (figures from the 2026-09-19 probe) with rows under its source note.
+// registrations start" page across both blocks: the trainings block is a small
+// sample with one cut whose query failed and one with rows under the arrival
+// note; the arc42.de block is a large sample (figures from the 2026-09-19
+// probe) with rows under the same note.
 func fixtureRegistrationOrigins() []types.RegistrationOrigins {
 	return []types.RegistrationOrigins{
 		fixtureTrainingsBlock([]types.OriginCut{
 			{
-				Title: "Which arc42 site they came in through",
-				Rows:  []types.OriginRow{{Label: "arc42.org", Visitors: 2, Visits: 2}},
-			},
-			{
-				Title: "Which page they came in through",
-				Note:  fixtureTrainingsEntryNote,
-				Rows:  []types.OriginRow{{Label: "/", Visitors: 2, Visits: 2}},
-			},
-			{
-				Title:         "Where they came from before arc42",
+				Title:         "Which trainings.arc42.org page they came in through",
 				Failed:        true,
-				FailureReason: "plausible v2: HTTP 400: invalid dimension visit:source",
+				FailureReason: "plausible v2: HTTP 400: invalid dimension visit:entry_page",
 			},
-		}, 2, true),
+			{
+				Title: "Where they came from before trainings.arc42.org",
+				Note:  fixtureArrivalNote,
+				Rows: []types.OriginRow{
+					{Label: "docs.arc42.org", Visitors: 2, Visits: 2},
+					{Label: "Direct / None", Visitors: 1, Visits: 1},
+				},
+			},
+		}, 3, true),
 		fixtureGermanBlock([]types.OriginCut{
 			{
 				Title: "Which arc42.de page they came in through",
@@ -321,7 +300,7 @@ func fixtureRegistrationOrigins() []types.RegistrationOrigins {
 			},
 			{
 				Title: "Where they came from before arc42.de",
-				Note:  fixtureGermanSourceNote,
+				Note:  fixtureArrivalNote,
 				Rows: []types.OriginRow{
 					{Label: "Direct / None", Visitors: 84, Visits: 87},
 					{Label: "Google", Visitors: 24, Visits: 24},
@@ -333,7 +312,7 @@ func fixtureRegistrationOrigins() []types.RegistrationOrigins {
 	}
 }
 
-// fixtureRegistrationOriginsEmpty is the rollupPage-noregistrations.html
+// fixtureRegistrationOriginsEmpty is the registrationsPage-noregistrations.html
 // variant: the section is configured and every cut ran, but no visit reached
 // either registration page - the "no rows, not failed" branch, for every cut
 // of both blocks at once. Follows the same second-rendered-variant precedent
@@ -343,18 +322,17 @@ func fixtureRegistrationOrigins() []types.RegistrationOrigins {
 func fixtureRegistrationOriginsEmpty() []types.RegistrationOrigins {
 	return []types.RegistrationOrigins{
 		fixtureTrainingsBlock([]types.OriginCut{
-			{Title: "Which arc42 site they came in through"},
-			{Title: "Which page they came in through", Note: fixtureTrainingsEntryNote},
-			{Title: "Where they came from before arc42"},
+			{Title: "Which trainings.arc42.org page they came in through"},
+			{Title: "Where they came from before trainings.arc42.org", Note: fixtureArrivalNote},
 		}, 0, true),
 		fixtureGermanBlock([]types.OriginCut{
 			{Title: "Which arc42.de page they came in through"},
-			{Title: "Where they came from before arc42.de", Note: fixtureGermanSourceNote},
+			{Title: "Where they came from before arc42.de", Note: fixtureArrivalNote},
 		}, 0, true),
 	}
 }
 
-// fixtureRegistrationOriginsAllFailed is the rollupPage-allfailed.html
+// fixtureRegistrationOriginsAllFailed is the registrationsPage-allfailed.html
 // variant: every cut of both blocks failed. registrationOriginsFrom must not
 // let TotalVisits' zero value read as "small sample" when there is no data
 // at all, only silence - so SmallSample is false and neither "Too small to
@@ -362,13 +340,12 @@ func fixtureRegistrationOriginsEmpty() []types.RegistrationOrigins {
 func fixtureRegistrationOriginsAllFailed() []types.RegistrationOrigins {
 	return []types.RegistrationOrigins{
 		fixtureTrainingsBlock([]types.OriginCut{
-			{Title: "Which arc42 site they came in through", Failed: true, FailureReason: "plausible v2: HTTP 500"},
-			{Title: "Which page they came in through", Note: fixtureTrainingsEntryNote, Failed: true, FailureReason: "plausible v2: HTTP 500"},
-			{Title: "Where they came from before arc42", Failed: true, FailureReason: "plausible v2: HTTP 400: unknown operator has_done"},
+			{Title: "Which trainings.arc42.org page they came in through", Failed: true, FailureReason: "plausible v2: HTTP 500"},
+			{Title: "Where they came from before trainings.arc42.org", Note: fixtureArrivalNote, Failed: true, FailureReason: "plausible v2: HTTP 400: unknown operator has_done"},
 		}, 0, false),
 		fixtureGermanBlock([]types.OriginCut{
 			{Title: "Which arc42.de page they came in through", Failed: true, FailureReason: "plausible v2: HTTP 401: invalid api key"},
-			{Title: "Where they came from before arc42.de", Note: fixtureGermanSourceNote, Failed: true, FailureReason: "plausible v2: HTTP 401: invalid api key"},
+			{Title: "Where they came from before arc42.de", Note: fixtureArrivalNote, Failed: true, FailureReason: "plausible v2: HTTP 401: invalid api key"},
 		}, 0, false),
 	}
 }
@@ -678,17 +655,17 @@ func rowWidth(row string, occupied []int) int {
 }
 
 // ---------------------------------------------------------------------------
-// links of the rollup page
+// links of the registrations page
 // ---------------------------------------------------------------------------
 
 var linkAttrRe = regexp.MustCompile(`(?i)\b(href|src)="([^"]*)"`)
 
-// checkAbsoluteLinks reports every href and src of the rendered rollup page
+// checkAbsoluteLinks reports every href and src of the rendered registrations page
 // that is root-relative. The page is served from the service's host, so such
 // a link would point into the service instead of the site.
 func checkAbsoluteLinks(html, siteBaseURL string) bool {
-	fmt.Println("\nlinks of the rendered rollup page")
-	fmt.Println("---------------------------------")
+	fmt.Println("\nlinks of the rendered registrations page")
+	fmt.Println("----------------------------------------")
 
 	ok, stylesheet := true, false
 	for _, m := range linkAttrRe.FindAllStringSubmatch(html, -1) {
@@ -716,8 +693,8 @@ func checkAbsoluteLinks(html, siteBaseURL string) bool {
 // not because the traffic was small, so the page must never say "Too small
 // to generalise from" or report "0 visits" as if that were a measurement.
 func checkNoZeroForUnknown(html string) bool {
-	fmt.Println("\nno zero for unknown (rollupPage-allfailed.html)")
-	fmt.Println("------------------------------------------------")
+	fmt.Println("\nno zero for unknown (registrationsPage-allfailed.html)")
+	fmt.Println("-------------------------------------------------------")
 
 	ok := true
 	if strings.Contains(html, "Too small to generalise from") {

@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.7.0"
+const appVersion = "1.8.0"
 
 // gitCommit is injected at build time:
 //
@@ -22,6 +22,11 @@ const appVersion = "1.7.0"
 var gitCommit = "dev"
 
 // version history
+// 1.8.0: the rollup is dropped (ADR-0025): it doubled Plausible's billable
+//        events. Its queries and figures are gone; both registration blocks
+//        now ask the course site's own dashboard over twelve months. The
+//        maintainers page moved from /rollup to /registrations (the old
+//        address redirects), and the login cookies were renamed.
 // 1.7.0: "Where registrations start" covers the German courses too: a second
 //        block for arc42.de's /anmeldung/, from its own dashboard over twelve
 //        months, since arc42.de is not in the rollup (ADR-0024).

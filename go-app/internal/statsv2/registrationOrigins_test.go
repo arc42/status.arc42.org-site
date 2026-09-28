@@ -26,26 +26,25 @@ func TestRegistrationOriginsBuildsTheFilter(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget("2026-09-15"))
+	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget())
 
-	if len(bodies) != 3 {
-		t.Fatalf("want three queries, got %d", len(bodies))
+	if len(bodies) != 2 {
+		t.Fatalf("want two queries, got %d", len(bodies))
 	}
 
 	wantDimensions := map[string]bool{
-		"visit:entry_page_hostname": false,
-		"visit:entry_page":          false,
-		"visit:source":              false,
+		"visit:entry_page": false,
+		"visit:source":     false,
 	}
 	for _, b := range bodies {
 		if !strings.Contains(b, `"has_done"`) || !strings.Contains(b, `"/registration/"`) {
 			t.Errorf("every query must select visits with has_done, got %s", b)
 		}
-		if !strings.Contains(b, `"date_range":"all"`) {
-			t.Errorf("the window must be all time, got %s", b)
+		if !strings.Contains(b, `"date_range":"12mo"`) {
+			t.Errorf("the window must be twelve months, got %s", b)
 		}
-		if !strings.Contains(b, `"site_id":"rollup.arc42.com"`) {
-			t.Errorf("the site must be the shared rollup dashboard, got %s", b)
+		if !strings.Contains(b, `"site_id":"trainings.arc42.org"`) {
+			t.Errorf("the English block must ask trainings.arc42.org's own dashboard, got %s", b)
 		}
 
 		var decoded struct {
@@ -94,18 +93,14 @@ func TestRegistrationOriginsBuildsTheFilter(t *testing.T) {
 	if !got.SmallSample {
 		t.Error("3 visits is below the threshold and must be flagged")
 	}
-	if got.JoinedOn != "2026-09-15" {
-		t.Errorf("JoinedOn = %q", got.JoinedOn)
-	}
-	if !got.InRollup || got.Site != "trainings.arc42.org" || got.Page != "/registration/" {
-		t.Errorf("trainings block = InRollup %v, Site %q, Page %q; want true, trainings.arc42.org, /registration/",
-			got.InRollup, got.Site, got.Page)
+	if got.Site != "trainings.arc42.org" || got.Page != "/registration/" {
+		t.Errorf("trainings block = Site %q, Page %q; want trainings.arc42.org, /registration/", got.Site, got.Page)
 	}
 }
 
-// The German courses register on arc42.de, which reports only to its own
-// dashboard. So its block asks arc42.de, not the rollup, over twelve months,
-// and has no entry-hostname cut: every visit there enters on arc42.de.
+// The German courses register on arc42.de, so their block asks arc42.de's own
+// dashboard over twelve months. There is no entry-hostname cut: every visit
+// there enters on arc42.de.
 func TestRegistrationOriginsGermanTarget(t *testing.T) {
 	var bodies []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -154,14 +149,8 @@ func TestRegistrationOriginsGermanTarget(t *testing.T) {
 		}
 	}
 
-	if got.InRollup {
-		t.Error("arc42.de is not in the rollup; its block must say so")
-	}
 	if got.Site != "arc42.de" || got.Page != "/anmeldung/" {
 		t.Errorf("Site %q, Page %q; want arc42.de, /anmeldung/", got.Site, got.Page)
-	}
-	if got.JoinedOn != "" {
-		t.Errorf("JoinedOn = %q; arc42.de never joined the rollup, want empty", got.JoinedOn)
 	}
 	if got.Heading == "" || got.Window == "" {
 		t.Errorf("Heading %q, Window %q; both must name what the block reports", got.Heading, got.Window)
@@ -172,7 +161,7 @@ func TestRegistrationOriginsGermanTarget(t *testing.T) {
 }
 
 // Both course sites are reported, trainings first, and every block's queries
-// are sent - five in all.
+// are sent to that site's own dashboard - four in all.
 func TestRegistrationOriginsReportsBothCourseSites(t *testing.T) {
 	var mu sync.Mutex
 	sites := map[string]int{}
@@ -189,7 +178,7 @@ func TestRegistrationOriginsReportsBothCourseSites(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsAll(srv.URL, "tok", "2026-09-15")
+	got := registrationOriginsAll(srv.URL, "tok")
 
 	if len(got) != 2 {
 		t.Fatalf("want two blocks, got %d", len(got))
@@ -197,8 +186,8 @@ func TestRegistrationOriginsReportsBothCourseSites(t *testing.T) {
 	if got[0].Site != "trainings.arc42.org" || got[1].Site != "arc42.de" {
 		t.Errorf("block order = %q, %q; want trainings.arc42.org, then arc42.de", got[0].Site, got[1].Site)
 	}
-	if sites["rollup.arc42.com"] != 3 || sites["arc42.de"] != 2 {
-		t.Errorf("queries per site = %v; want rollup.arc42.com 3, arc42.de 2", sites)
+	if len(sites) != 2 || sites["trainings.arc42.org"] != 2 || sites["arc42.de"] != 2 {
+		t.Errorf("queries per site = %v; want trainings.arc42.org 2, arc42.de 2", sites)
 	}
 }
 
@@ -212,7 +201,7 @@ func TestRegistrationOriginsSmallSampleThreshold(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget("2026-09-15"))
+	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget())
 	if got.TotalVisits != types.SmallSampleVisits {
 		t.Fatalf("TotalVisits = %d, want %d", got.TotalVisits, types.SmallSampleVisits)
 	}
@@ -228,9 +217,9 @@ func TestRegistrationOriginsKeepsFailureSeparateFromEmpty(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget("2026-09-15"))
-	if len(got.Cuts) != 3 {
-		t.Fatalf("want three cuts even when every query failed, got %d", len(got.Cuts))
+	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget())
+	if len(got.Cuts) != 2 {
+		t.Fatalf("want both cuts even when every query failed, got %d", len(got.Cuts))
 	}
 	for _, c := range got.Cuts {
 		if !c.Failed {
@@ -276,13 +265,13 @@ func TestRegistrationOriginsMixedOutcome(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget("2026-09-15"))
+	got := registrationOriginsFrom(srv.URL, "tok", trainingsTarget())
 
-	if len(got.Cuts) != 3 {
-		t.Fatalf("want three cuts, got %d", len(got.Cuts))
+	if len(got.Cuts) != 2 {
+		t.Fatalf("want two cuts, got %d", len(got.Cuts))
 	}
 	for _, c := range got.Cuts {
-		if c.Title == "Which page they came in through" {
+		if c.Title == "Which trainings.arc42.org page they came in through" {
 			if !c.Failed {
 				t.Errorf("cut %q should be marked failed", c.Title)
 			}
@@ -314,7 +303,7 @@ func TestRegistrationOriginsWithNoTokenSendsNoRequest(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	got := registrationOriginsAll(srv.URL, "", "2026-09-15")
+	got := registrationOriginsAll(srv.URL, "")
 
 	if got != nil {
 		t.Errorf("blocks = %+v, want nil when the token is missing", got)

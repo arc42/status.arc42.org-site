@@ -4,7 +4,8 @@ Date: 2026-09-14
 
 ## Status
 
-Accepted. The public page `/rollup/` and the table's "Unique across sites" row are
+Superseded by ADR-0025: the rollup is dropped, and none of this is collected any more.
+Before that, accepted. The public page `/rollup/` and the table's "Unique across sites" row are
 superseded by ADR-0022: the rollup is shown to maintainers only. The "journeys page"
 left open below, for the question of where registrations start, is taken up by
 ADR-0023.

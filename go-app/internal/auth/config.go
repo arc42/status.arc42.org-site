@@ -16,8 +16,8 @@ import (
 const GateRepo = "arc42/status.arc42.org-site"
 
 const (
-	SessionCookie = "rollup_session"
-	StateCookie   = "rollup_oauth"
+	SessionCookie = "maintainer_session"
+	StateCookie   = "maintainer_oauth"
 
 	minKeyBytes = 32
 )

@@ -40,7 +40,7 @@ func (a *Auth) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 // Callback finishes the login: state check, code exchange, push check, session.
-// It always ends at /rollup and accepts no return URL, so it cannot be used
+// It always ends at /registrations and accepts no return URL, so it cannot be used
 // as an open redirect.
 func (a *Auth) Callback(w http.ResponseWriter, r *http.Request) {
 	setPrivateHeaders(w, a.cfg.SiteBaseURL)
@@ -96,7 +96,7 @@ func (a *Auth) Callback(w http.ResponseWriter, r *http.Request) {
 	log.Info().Msgf("auth: %s granted", login)
 	value := encodeSession(session{Login: login, Expires: a.now().Add(sessionLifetime)}, a.cfg.SessionKey)
 	http.SetCookie(w, a.cookie(SessionCookie, value, "/", sessionLifetime))
-	http.Redirect(w, r, "/rollup", http.StatusFound)
+	http.Redirect(w, r, "/registrations", http.StatusFound)
 }
 
 // Logout ends the session and returns to the site. POST only.

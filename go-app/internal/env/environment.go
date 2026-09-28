@@ -44,7 +44,7 @@ func GetEnv() string {
 }
 
 // SiteBaseURL is where the Jekyll site of the given environment is served.
-// Pages the service renders itself (the rollup page, ADR-0022) are served from
+// Pages the service renders itself (the maintainers page, ADR-0022) are served from
 // the service's own host, so their stylesheet and their links into the site
 // are absolute against this.
 func SiteBaseURL(environment string) string {

@@ -96,11 +96,11 @@ doctor: ## Check the local dev setup and report what is missing
 		printf "  [fail] %s missing — cp %s %s and fill it in\n" "$(SECRETS)" "$(TEMPLATE)" "$(SECRETS)"; \
 	fi
 	@if [ -f $(SECRETS) ]; then \
-		for var in GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET SESSION_KEY PUBLIC_BASE_URL PLAUSIBLE_ROLLUP_SHARE_URL; do \
+		for var in GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET SESSION_KEY PUBLIC_BASE_URL; do \
 			if grep -Eq "^export $$var=\"?[^\"<]+" $(SECRETS); then \
 				printf "  [ok]   %s set\n" "$$var"; \
 			else \
-				printf "  [warn] %s not set — maintainer login (/rollup) incomplete, see README\n" "$$var"; \
+				printf "  [warn] %s not set — maintainer login (/registrations) incomplete, see README\n" "$$var"; \
 			fi; \
 		done; \
 	fi

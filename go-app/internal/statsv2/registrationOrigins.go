@@ -25,41 +25,38 @@ type registrationTarget struct {
 
 	siteID    string
 	dateRange any
-	inRollup  bool
-	joinedOn  string
 	cuts      []originCutSpec
 }
 
-// trainingsTarget: the English courses. Their question is answered in the
-// shared rollup: in the trainings site's own dashboard a visit arriving from
-// the docs looks like a fresh visit with a referrer, not one visit that began
-// there (ADR-0023). joinedOn is the day trainings started reporting into the
-// rollup; the window is all time in the rollup, which begins then.
-func trainingsTarget(joinedOn string) registrationTarget {
+// arrivalNote explains the source cut: every site reports only to its own
+// dashboard (ADR-0025), so moving from one arc42 site to another starts a new
+// visit there.
+const arrivalNote = "A reader who comes over from another arc42 site starts a new visit here, and that site is listed as the source; the page they came from is not recorded."
+
+// trainingsTarget: the English courses. Their question is answered by the
+// trainings site's own dashboard, over the same twelve months as the German
+// block (ADR-0025, replacing the rollup of ADR-0023). Every visit there enters
+// on trainings.arc42.org, so there is no entry-hostname cut; an arrival from
+// another arc42 site shows up as a source instead.
+func trainingsTarget() registrationTarget {
 	return registrationTarget{
 		heading:   "English courses: trainings.arc42.org",
 		site:      "trainings.arc42.org",
 		page:      "/registration/",
-		window:    "all time in the rollup",
-		siteID:    "rollup.arc42.com",
-		dateRange: "all",
-		inRollup:  true,
-		joinedOn:  joinedOn,
+		window:    "the last 12 months",
+		siteID:    "trainings.arc42.org",
+		dateRange: "12mo",
 		cuts: []originCutSpec{
-			{"visit:entry_page_hostname", "Which arc42 site they came in through", ""},
-			{"visit:entry_page", "Which page they came in through",
-				"Paths carry no host name here: \"/\" is the front page of whichever member site the visit started on."},
-			{"visit:source", "Where they came from before arc42", ""},
+			{"visit:entry_page", "Which trainings.arc42.org page they came in through", ""},
+			{"visit:source", "Where they came from before trainings.arc42.org", arrivalNote},
 		},
 	}
 }
 
-// germanTarget: the German courses, which register on arc42.de. arc42.de
-// reports only to its own dashboard (meta.arc42.org ADR-0005), so its block
-// asks that dashboard. Every visit there enters on arc42.de, so there is no
-// entry-hostname cut; an arrival from another arc42 site shows up as a source
-// instead. That dashboard holds years of history, so the window is twelve
-// months rather than all time (ADR-0024).
+// germanTarget: the German courses, which register on arc42.de. Its block
+// asks arc42.de's own dashboard, like the English one. That dashboard holds
+// years of history, so the window is twelve months rather than all time
+// (ADR-0024).
 func germanTarget() registrationTarget {
 	return registrationTarget{
 		heading:   "German courses: arc42.de",
@@ -70,28 +67,26 @@ func germanTarget() registrationTarget {
 		dateRange: "12mo",
 		cuts: []originCutSpec{
 			{"visit:entry_page", "Which arc42.de page they came in through", ""},
-			{"visit:source", "Where they came from before arc42.de",
-				"arc42.de is not in the rollup, so a reader who comes over from another arc42 site starts a new visit here, and that site is listed as the source."},
+			{"visit:source", "Where they came from before arc42.de", arrivalNote},
 		},
 	}
 }
 
 // RegistrationOriginsFor answers, for every course site: of the visits that
-// opened the registration page, where did the visit begin? trainingsJoinedOn
-// is the day trainings.arc42.org started reporting into the rollup. With no
-// API key it returns nil, and the page omits the section.
-func RegistrationOriginsFor(trainingsJoinedOn string) []types.RegistrationOrigins {
-	return registrationOriginsAll(StatsV2Endpoint, os.Getenv("PLAUSIBLE_API_KEY"), trainingsJoinedOn)
+// opened the registration page, where did the visit begin? With no API key it
+// returns nil, and the page omits the section.
+func RegistrationOriginsFor() []types.RegistrationOrigins {
+	return registrationOriginsAll(StatsV2Endpoint, os.Getenv("PLAUSIBLE_API_KEY"))
 }
 
-func registrationOriginsAll(endpoint, token, trainingsJoinedOn string) []types.RegistrationOrigins {
+func registrationOriginsAll(endpoint, token string) []types.RegistrationOrigins {
 	// With no token there is nothing to ask - and nothing to leak. Send no
 	// request at all, so the page can omit the section.
 	if token == "" {
 		return nil
 	}
 
-	targets := []registrationTarget{trainingsTarget(trainingsJoinedOn), germanTarget()}
+	targets := []registrationTarget{trainingsTarget(), germanTarget()}
 
 	// The blocks are independent, so they are asked concurrently: the German
 	// block must not lengthen the collection pass it runs in. Each goroutine
@@ -111,12 +106,10 @@ func registrationOriginsAll(endpoint, token, trainingsJoinedOn string) []types.R
 
 func registrationOriginsFrom(endpoint, token string, t registrationTarget) types.RegistrationOrigins {
 	out := types.RegistrationOrigins{
-		Heading:  t.heading,
-		Site:     t.site,
-		Page:     t.page,
-		Window:   t.window,
-		InRollup: t.inRollup,
-		JoinedOn: t.joinedOn,
+		Heading: t.heading,
+		Site:    t.site,
+		Page:    t.page,
+		Window:  t.window,
 	}
 
 	// Selects whole visits that contained a registration page view. An

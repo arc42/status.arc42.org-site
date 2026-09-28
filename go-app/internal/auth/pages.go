@@ -35,7 +35,7 @@ type page struct {
 
 func notConfigured() page {
 	return page{Title: "Login not configured",
-		Text: "This service has no GitHub login set up, so the rollup page cannot be shown."}
+		Text: "This service has no GitHub login set up, so the maintainers page cannot be shown."}
 }
 
 func cancelled() page {

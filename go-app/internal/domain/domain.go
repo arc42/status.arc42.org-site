@@ -118,21 +118,15 @@ func LoadStats4AllSites() types.Arc42Statistics {
 		go getUsageStatisticsForSite(property, &Stats4Sites[index], &wg)
 	}
 
-	// the rollup's own figures: the same three aggregate queries a site gets,
-	// asked of the receive-only rollup.arc42.com (ADR-0021)
-	var rollupUnique types.SiteStatsType
-	wg.Add(1)
-	go getRollupStatistics(&rollupUnique, &wg)
-
 	// registration origins run in the same cached collection pass as the
-	// rollup figures, not per page request (ADR-0023). It depends only on the
-	// static roster, so it starts here alongside the other goroutines rather
+	// site figures, not per page request (ADR-0023). They depend on nothing
+	// the other goroutines produce, so they start here alongside them rather
 	// than after wg.Wait() - otherwise every cache miss, the public home page
-	// included, would wait out three sequential Plausible round trips (up to
-	// 3 x 20s) on top of everything else.
+	// included, would wait out their Plausible round trips (up to 20s each)
+	// on top of everything else.
 	var regOrigins []types.RegistrationOrigins
 	wg.Add(1)
-	go getRegistrationOrigins(trainingsJoinedRollup(), &regOrigins, &wg)
+	go getRegistrationOrigins(&regOrigins, &wg)
 
 	// retrieve repo statistics
 	// currently:  number of open bugs and issues from GitHub
@@ -175,51 +169,20 @@ func LoadStats4AllSites() types.Arc42Statistics {
 	// now calculate totals
 	a42s.Totals = calculateTotals(a42s.Stats4Site)
 
-	// and set the rollup beside them - not added to them: a person who reads
-	// two member sites is one visitor there, two in the totals
-	a42s.Rollup = types.BuildRollup(rollupUnique, a42s.Stats4Site[:], types.Arc42properties[:], time.Now().UTC())
-
-	// registration origins were collected concurrently above (ADR-0023); wire
-	// the result in beside the rollup figures it is shown next to.
+	// registration origins were collected concurrently above (ADR-0023)
 	a42s.RegistrationOrigins = regOrigins
 
 	return a42s
 }
 
-// trainingsJoinedRollup returns the day trainings.arc42.org started reporting
-// into the rollup, taken from the declared roster so that one edit there keeps
-// the page honest.
-func trainingsJoinedRollup() string {
-	for _, p := range types.Arc42properties {
-		if p.Key == "trainings.arc42.org" {
-			return p.RollupSince
-		}
-	}
-	return ""
-}
-
-// getRollupStatistics fetches the rollup dashboard's visitors and page views.
-// It is not a property - no repository, no host, no tile - so it is asked for
-// beside the property loop rather than inside it. This func is called as
-// Goroutine.
-func getRollupStatistics(unique *types.SiteStatsType, wg *sync.WaitGroup) {
-	defer wg.Done()
-
-	unique.Site = types.RollupSiteID
-	unique.HasTraffic = true
-
-	plausible.StatsForSite(types.RollupSiteID, unique)
-}
-
 // getRegistrationOrigins fetches, for each course site, the "where did the
-// visit begin" cuts for its registration page (ADR-0023, ADR-0024). It is not
-// a property either - it depends only on the static roster (trainings.arc42.org's
-// join date), not on anything the other goroutines produce. This func is
-// called as Goroutine.
-func getRegistrationOrigins(joinedOn string, out *[]types.RegistrationOrigins, wg *sync.WaitGroup) {
+// visit begin" cuts for its registration page (ADR-0023, ADR-0024, ADR-0025).
+// It is not a property: it asks the course sites' own dashboards, beside the
+// property loop. This func is called as Goroutine.
+func getRegistrationOrigins(out *[]types.RegistrationOrigins, wg *sync.WaitGroup) {
 	defer wg.Done()
 
-	*out = statsv2.RegistrationOriginsFor(joinedOn)
+	*out = statsv2.RegistrationOriginsFor()
 }
 
 // calculateTotals sums the traffic over the rows the table actually shows, and

@@ -74,8 +74,8 @@ func TestCallbackWithPushSetsSessionAndRedirects(t *testing.T) {
 
 	rec := callback(a, "code=abc&state="+state+"&next=https://evil.example/", stateCookie)
 
-	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/rollup" {
-		t.Fatalf("got %d to %q, want 302 to /rollup", rec.Code, rec.Header().Get("Location"))
+	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/registrations" {
+		t.Fatalf("got %d to %q, want 302 to /registrations", rec.Code, rec.Header().Get("Location"))
 	}
 	c := findCookie(rec, SessionCookie)
 	if c == nil || !c.HttpOnly || c.Path != "/" || c.MaxAge != 28800 {

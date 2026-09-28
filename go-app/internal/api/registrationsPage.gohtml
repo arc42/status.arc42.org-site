@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- golang template for the maintainers-only registrations page (ADR-0022, ADR-0025) -->
+<!--
+  Served at /registrations behind auth.RequirePush. A complete document, not a
+  fragment: the service renders it itself, so it stays off the static site.
+  It is served from the service's host, so the stylesheet and every link into
+  the site are absolute against .SiteBaseURL (cmd/rendercheck checks this).
+
+  Until ADR-0025 this was the rollup page at /rollup; the rollup figures, its
+  roster and its embedded dashboard went with the rollup.
+
+  Class contract for the stylesheet:
+    .site-page[data-site="maintainers"]  band, tagline, links (neutral band)
+    .maintainers__session                "signed in as" line with the logout button
+    .origin-figures, .origins__note, .origins__subhead, .detail__foot
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Where registrations start · arc42 status</title>
+    <link rel="stylesheet" href="{{ .SiteBaseURL }}/assets/css/main.css">
+</head>
+<body>
+
+{{/* The site's masthead and footer, reproduced from docs/_layouts/default.html.
+     This page is served by the service, so it cannot include the Jekyll
+     partials; the markup is copied instead, with every asset absolute against
+     .SiteBaseURL. The nesting below #main is the theme's `single` layout -
+     without it the text runs to the window edge, because .page__content alone
+     carries no width. */}}
+<div class="masthead">
+    <div class="masthead__inner-wrap">
+        <div class="masthead__menu">
+            <nav id="site-nav" class="greedy-nav">
+                <a class="site-logo" href="{{ .SiteBaseURL }}/">
+                    <img src="{{ .SiteBaseURL }}/assets/images/brand/arc42-logo-white.svg" alt="arc42 &mdash; status home" width="150" height="42">
+                </a>
+                <span class="masthead-badge">maintainers only</span>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="initial-content">
+<div id="main" role="main">
+<article class="page">
+<div class="page__inner-wrap">
+<section class="page__content">
+
+<div class="site-page" data-site="maintainers">
+    <div class="site-page__band">
+        <h1 class="site-page__name">Where registrations start</h1>
+    </div>
+    <div class="site-page__body">
+        <p class="site-page__tagline">For each course site: of the visits that opened its registration
+            page, where did the visit begin? Plausible records no page sequences, so this shows
+            where visits started, not the path they took.</p>
+        <p class="site-page__links">
+            <a class="site-page__link" href="{{ .SiteBaseURL }}/">&#8592; Back to the dashboard</a>
+        </p>
+        <form class="maintainers__session" method="post" action="/auth/logout">
+            Signed in as <b>{{ .Login }}</b>, with push access to arc42/status.arc42.org-site.
+            <button type="submit">Sign out</button>
+        </form>
+    </div>
+</div>
+
+{{ if .RegistrationOrigins }}
+{{ range .RegistrationOrigins }}
+{{ $block := . }}
+<h2>{{ .Heading }}</h2>
+
+<p>Of the visits that opened <code>{{ .Page }}</code> on {{ .Site }} over
+    {{ .Window }}, this is where they began on {{ .Site }}. These figures come
+    from {{ .Site }}'s own dashboard: every arc42 site reports only to its own,
+    so a visit that crosses from one site to another is two visits.</p>
+
+{{ if .SmallSample }}
+<p class="origins__note"><b>Too small to generalise from.</b>
+    {{ .TotalVisits }} visit{{ if ne .TotalVisits 1 }}s{{ end }} stand behind
+    the tables below. They are shown because they are what was measured, not
+    because they show a pattern.</p>
+{{ end }}
+
+{{ range .Cuts }}
+<h3 class="origins__subhead">{{ .Title }}</h3>
+{{ if .Failed }}
+<p class="site-page__nodata">This query failed: {{ .FailureReason }}</p>
+{{ else if not .Rows }}
+<p class="site-page__nodata">No visit reached the registration page in {{ $block.Window }}.</p>
+{{ else }}
+{{ if .Note }}<p class="origins__note">{{ .Note }}</p>{{ end }}
+<table class="origin-figures">
+    <thead>
+    <tr><th scope="col">{{ .Title }}</th><th scope="col">Visitors</th><th scope="col">Visits</th></tr>
+    </thead>
+    <tbody>
+    {{ range .Rows }}
+    <tr><th scope="row">{{ .Label }}</th><td>{{ .Visitors }}</td><td>{{ .Visits }}</td></tr>
+    {{ end }}
+    </tbody>
+</table>
+{{ end }}
+{{ end }}
+{{ end }}
+
+<p class="detail__foot">Collected {{ .LastUpdatedString }}.</p>
+{{ else }}
+<p class="site-page__nodata">Plausible is not configured for this service (PLAUSIBLE_API_KEY), so nothing was asked.</p>
+{{ end }}
+
+</section>
+</div>
+</article>
+</div>
+</div>
+
+{{/* The family footer, from docs/_includes/footer.html. Its "Maintainers"
+     link is left out here on purpose: on this page it would point at itself,
+     and it would have to be relative (this page lives on the service, not on
+     .SiteBaseURL), which is exactly what cmd/rendercheck forbids. */}}
+<div id="footer" class="page__footer">
+    <footer>
+        <div class="footer-inner">
+            <p class="footer-icons">
+                <a href="https://www.innoq.com" target="_blank" rel="noopener noreferrer nofollow">
+                    <img class="supported-by-innoq" src="{{ .SiteBaseURL }}/assets/images/brand/supported-by-innoq.svg" alt="Supported by INNOQ" width="110" height="24">
+                </a>
+            </p>
+
+            <nav class="footer-links" aria-label="Site">
+                <a href="https://arc42.org">arc42.org</a>
+                <a href="https://docs.arc42.org">Documentation</a>
+                <a href="https://arc42.org/imprint/">Imprint + Privacy</a>
+                <a href="https://github.com/arc42/status.arc42.org-site" target="_blank" rel="noopener noreferrer nofollow">GitHub</a>
+            </nav>
+
+            <p class="footer-maintainer">
+                Created by <a target="_blank" rel="noopener noreferrer nofollow" href="https://gernotstarke.de">Gernot Starke</a>,
+                licensed under <a target="_blank" rel="noopener noreferrer nofollow" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+                Supported by <a href="https://kroener-starke.ch/projekte/" target="_blank" rel="noopener noreferrer">Kröner &amp; Starke</a>.
+            </p>
+        </div>
+    </footer>
+</div>
+</body>
+</html>

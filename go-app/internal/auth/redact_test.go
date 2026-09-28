@@ -28,9 +28,9 @@ func TestRedactedURL(t *testing.T) {
 			want: "/siteDetail?site=docs.arc42.org",
 		},
 		{
-			name: "rollup path is unchanged",
-			raw:  "/rollup",
-			want: "/rollup",
+			name: "registrations path is unchanged",
+			raw:  "/registrations",
+			want: "/registrations",
 		},
 	}
 

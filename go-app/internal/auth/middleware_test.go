@@ -18,7 +18,7 @@ func TestRequirePushRedirectsWithoutSession(t *testing.T) {
 	a := newTestAuth(t, "")
 	rec := httptest.NewRecorder()
 
-	protected(a).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/rollup", nil))
+	protected(a).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/registrations", nil))
 
 	if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/auth/login" {
 		t.Errorf("got %d to %q, want 302 to /auth/login", rec.Code, rec.Header().Get("Location"))
@@ -28,7 +28,7 @@ func TestRequirePushRedirectsWithoutSession(t *testing.T) {
 
 func TestRequirePushRedirectsOnInvalidSession(t *testing.T) {
 	a := newTestAuth(t, "")
-	req := httptest.NewRequest(http.MethodGet, "/rollup", nil)
+	req := httptest.NewRequest(http.MethodGet, "/registrations", nil)
 	req.AddCookie(&http.Cookie{Name: SessionCookie, Value: "garbage"})
 	rec := httptest.NewRecorder()
 
@@ -41,7 +41,7 @@ func TestRequirePushRedirectsOnInvalidSession(t *testing.T) {
 
 func TestRequirePushPassesLogin(t *testing.T) {
 	a := newTestAuth(t, "")
-	req := httptest.NewRequest(http.MethodGet, "/rollup", nil)
+	req := httptest.NewRequest(http.MethodGet, "/registrations", nil)
 	req.AddCookie(&http.Cookie{Name: SessionCookie, Value: encodeSession(session{Login: "octocat", Expires: sessionNow.Add(time.Hour)}, testKey)})
 	rec := httptest.NewRecorder()
 
@@ -57,7 +57,7 @@ func TestRequirePushUnconfigured(t *testing.T) {
 	a := New(Config{SiteBaseURL: "http://site.test"})
 	rec := httptest.NewRecorder()
 
-	protected(a).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/rollup", nil))
+	protected(a).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/registrations", nil))
 
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("got %d, want 503", rec.Code)

@@ -6,6 +6,9 @@ Date: 2026-09-18
 
 Accepted. Takes up the "journeys page" that ADR-0021 left open, for the question of
 where registrations start.
+Partly superseded by ADR-0025: with the rollup dropped, the English block asks
+trainings.arc42.org's own dashboard over 12 months, with no entry-hostname cut. The
+rules for failures, empty results and small samples still apply.
 
 ## Context
 

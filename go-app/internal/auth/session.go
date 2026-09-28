@@ -42,7 +42,7 @@ func verify(cookieValue string, key []byte) (string, bool) {
 	return string(value), true
 }
 
-// session is what rollup_session carries: who logged in, and until when.
+// session is what maintainer_session carries: who logged in, and until when.
 // GitHub logins contain only letters, digits and hyphens, so "|" cannot
 // occur inside one.
 type session struct {

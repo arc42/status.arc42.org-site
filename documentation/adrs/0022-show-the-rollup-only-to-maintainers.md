@@ -5,7 +5,8 @@ Date: 2026-09-15
 ## Status
 
 Accepted. Supersedes the public page `/rollup/` and the table's "Unique across sites" row
-of ADR-0021.
+of ADR-0021. Amended by ADR-0025: the rollup is gone, and the page behind the login
+holds only "Where registrations start", at `/registrations`.
 
 ## Context
 

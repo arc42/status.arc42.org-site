@@ -16,8 +16,9 @@
   complete. Their numbers are on their own subpages. The totals row sums
   exactly the rows above it, so the reader can check it by adding up.
 
-  The rollup's unique count is not shown here: it is for maintainers only, on
-  the service's /rollup page (ADR-0022).
+  A person who reads two sites is counted on both, so the visitor total
+  overstates how many people use the family. Nothing counts them once since
+  the shared rollup was dropped (ADR-0025).
 -->
 {{ with .Availability }}
 <!-- The verdict is rendered by the service, not by Jekyll: only the

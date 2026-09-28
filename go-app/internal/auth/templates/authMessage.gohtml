@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- golang template for every login outcome that is not the rollup page
-     itself (ADR-0022): not configured, cancelled, expired, GitHub unreachable,
+<!-- golang template for every login outcome that is not the maintainers
+     page itself (ADR-0022): not configured, cancelled, expired, GitHub unreachable,
      no push access. Served from the service's host, so the stylesheet and the
      way back are absolute against .SiteBaseURL. -->
 <html lang="en">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ .SiteBaseURL }}/assets/css/main.css">
 </head>
 <body>
-<main class="site-page" data-site="rollup">
+<main class="site-page" data-site="maintainers">
     <div class="site-page__band">
         <h1 class="site-page__name">{{ .Title }}</h1>
     </div>
