@@ -513,6 +513,20 @@ func fixtureSet() []types.SiteStatsType {
 				{Title: "ADR for the colour token interface", URL: "https://example.invalid/21", AgeString: "2 days", Untriaged: true, Unlabelled: true},
 			}},
 
+		// the sibling brand (issue #125): a repository outside the arc42
+		// organisation, measured but out of the traffic table
+		{Site: "systems42.org", Host: "systems42.org", HasTraffic: true,
+			Visitors7d: "12", PageViews7d: "31", Visitors30d: "12", PageViews30d: "31",
+			Visitors12m: "12", PageViews12m: "31", Repo: "https://github.com/systems42-org/systems42.org-site",
+			NrOfOpenIssues: 1, NrOfOpenPRs: 1, Availability: availUp,
+			OpenItems: []types.RepoItem{
+				{Title: "Plausible analytics, and a privacy statement that says so", URL: "https://example.invalid/30", AgeString: "today", IsPR: true},
+			}},
+		{Site: "docs.systems42.org", Host: "docs.systems42.org", HasTraffic: true,
+			Visitors7d: "0", PageViews7d: "0", Visitors30d: "0", PageViews30d: "0",
+			Visitors12m: "0", PageViews12m: "0", Repo: "https://github.com/systems42-org/docs.systems42.org",
+			NrOfOpenPRs: 1, Availability: availUp},
+
 		// announced, not built: no repository, no host, no numbers at all
 		{Site: "examples.arc42.org", Host: "examples.arc42.org", Planned: true,
 			Visitors7d: types.NotAvailable, PageViews7d: types.NotAvailable,

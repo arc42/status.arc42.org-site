@@ -38,7 +38,7 @@ Unlike a generic hosted status page, this one is *owned*: it merges three signal
 - One sortable table: 8 sites × (visitors, pageviews) × (7d, 30d, 12m), plus open issues and bugs per repo, plus a totals row.
 - A provenance footer: app version, collection duration, timestamp, fly.io region.
 - Six embedded Plausible dashboards (1600px iframes) in two grouped sections, reachable from an anchor list.
-- Sites currently tracked (`go-app/internal/types/types.go`): arc42.org, arc42.de, docs.arc42.org, faq.arc42.org, canvas.arc42.org, quality.arc42.org, status.arc42.org, pdfminion.arc42.org.
+- Sites currently tracked (`go-app/internal/types/types.go`): arc42.org, arc42.de, docs.arc42.org, faq.arc42.org, canvas.arc42.org, quality.arc42.org, examples.arc42.org, status.arc42.org, trainings.arc42.org, pdfminion.arc42.org, meta.arc42.org, plus the sibling brand systems42: systems42.org and docs.systems42.org (repositories in the systems42-org organisation).
 
 **Confirmed scope going forward**
 

@@ -168,3 +168,27 @@
   url: https://meta.arc42.org
   repo: https://github.com/arc42/meta.arc42.org
   hue: "unregistered — no signature hue in BRAND.md; the tile band is neutral"
+
+# ---- row 6: the sibling brand -------------------------------------------
+# systems42 is not an arc42 satellite: its repositories live in the
+# systems42-org organisation (Owner in types.Arc42properties). Measured, but
+# out of the traffic table, so the table and its totals stay arc42's
+# (issue #125). No share link yet: the subpage says so instead of embedding.
+
+- key: systems42.org
+  host: systems42.org
+  name: systems42
+  tagline: The sibling brand. Requirements and architecture, together.
+  role: sibling
+  url: https://systems42.org
+  repo: https://github.com/systems42-org/systems42.org-site
+  hue: "unregistered here — systems42 has its own brand; the tile band is neutral"
+
+- key: docs.systems42.org
+  host: docs.systems42.org
+  name: systems42 Documentation
+  tagline: User guide and reference documentation of systems42.
+  role: sibling
+  url: https://docs.systems42.org
+  repo: https://github.com/systems42-org/docs.systems42.org
+  hue: "unregistered here — systems42 has its own brand; the tile band is neutral"

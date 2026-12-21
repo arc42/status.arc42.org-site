@@ -25,8 +25,14 @@ type Property struct {
 	// rather than guessing from the key.
 	Host string
 
-	// Repo is the repository name under github.com/arc42/.
+	// Repo is the repository name, under github.com/<Owner>/.
 	Repo string
+
+	// Owner is the GitHub organisation that holds Repo. Empty means arc42,
+	// which is what every property was before systems42 joined the dashboard
+	// (issue #125): its repositories live in systems42-org. Read it through
+	// RepoOwner, never directly, so the default is written down once.
+	Owner string
 
 	// HasTraffic says a Plausible site exists and is worth asking about.
 	// False means the property is not measured at all - which is a different
@@ -88,7 +94,8 @@ type Property struct {
 //	row 3  the shorter-form content: FAQ, canvas, examples
 //	row 4  what runs the family: this dashboard, the CLI, the course dates
 //	row 5  meta - the brand and decision home, read by maintainers only
-var Arc42properties = [12]Property{
+//	row 6  systems42, the sibling brand: its site and its docs (issue #125)
+var Arc42properties = [14]Property{
 	{Key: "arc42.org", Host: "arc42.org", Repo: "arc42.org-site", HasTraffic: true, InTable: true, IsHub: true, ExpectedContent: "arc42"},
 	{Key: "arc42.de", Host: "arc42.de", Repo: "arc42.de-site", HasTraffic: true, InTable: true, IsHub: true, ExpectedContent: "arc42"},
 
@@ -125,6 +132,39 @@ var Arc42properties = [12]Property{
 	// Plausible about it would produce one API error per collection run that
 	// says nothing, because nothing is broken.
 	{Key: "meta.arc42.org", Host: "meta.arc42.org", Repo: "meta.arc42.org", ExpectedContent: "arc42", NoProbe: true},
+
+	// systems42 is a sibling brand, not an arc42 satellite: its repositories
+	// live in systems42-org, hence Owner. Both sites are registered in
+	// Plausible (the API key answers for them, checked 2026-12-21) and load
+	// the snippet once systems42-org/systems42.org-site#58 and
+	// systems42-org/docs.systems42.org#1 are merged. They stay out of the
+	// traffic table so the table and its totals remain the arc42 family's;
+	// their numbers are on their subpages.
+	{Key: "systems42.org", Host: "systems42.org", Repo: "systems42.org-site", Owner: "systems42-org", HasTraffic: true, ExpectedContent: "systems42"},
+	{Key: "docs.systems42.org", Host: "docs.systems42.org", Repo: "docs.systems42.org", Owner: "systems42-org", HasTraffic: true, ExpectedContent: "systems42"},
+}
+
+// DEFAULT_REPO_OWNER is the GitHub organisation a property's repository
+// belongs to unless the property names another one.
+const DEFAULT_REPO_OWNER = "arc42"
+
+// GITHUB_BASE_URL is what repository links are built from.
+const GITHUB_BASE_URL = "https://github.com/"
+
+// RepoOwner is the GitHub organisation that holds the property's repository.
+func RepoOwner(p Property) string {
+	if p.Owner == "" {
+		return DEFAULT_REPO_OWNER
+	}
+	return p.Owner
+}
+
+// RepoURL is the property's repository on GitHub, empty when it has none.
+func RepoURL(p Property) string {
+	if p.Repo == "" {
+		return ""
+	}
+	return GITHUB_BASE_URL + RepoOwner(p) + "/" + p.Repo
 }
 
 // Monitored says the prober checks this property: it has a site to probe
