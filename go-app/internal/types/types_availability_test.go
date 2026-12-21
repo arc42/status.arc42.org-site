@@ -112,7 +112,7 @@ func TestRepoOwnerAndURL(t *testing.T) {
 }
 
 // TestSystems42Declared pins the two systems42 properties: their own
-// organisation, measured but out of the arc42 traffic table, and probed.
+// organisation, measured and in the traffic table, and probed.
 func TestSystems42Declared(t *testing.T) {
 	for _, key := range []string{"systems42.org", "docs.systems42.org"} {
 		var found *Property
@@ -127,8 +127,8 @@ func TestSystems42Declared(t *testing.T) {
 		if RepoOwner(*found) != "systems42-org" {
 			t.Errorf("%s: owner %q, want systems42-org", key, RepoOwner(*found))
 		}
-		if !found.HasTraffic || found.InTable {
-			t.Errorf("%s: HasTraffic=%v InTable=%v, want measured and out of the table", key, found.HasTraffic, found.InTable)
+		if !found.HasTraffic || !found.InTable {
+			t.Errorf("%s: HasTraffic=%v InTable=%v, want measured and in the table", key, found.HasTraffic, found.InTable)
 		}
 		if !Monitored(*found) || found.ExpectedContent != "systems42" {
 			t.Errorf("%s: must be probed for \"systems42\"", key)
