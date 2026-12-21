@@ -320,10 +320,11 @@ func getRepoStatisticsForSite(property types.Property, thisRepoStats *types.Repo
 		return
 	}
 
-	thisRepoStats.Repo = github.GithubArc42URL + property.Repo
+	thisRepoStats.Repo = types.RepoURL(property)
 
-	github.StatsForRepo(property.Repo, thisRepoStats)
-	github.OpenItemsForRepo(property.Repo, thisRepoStats)
-	github.RecentlyClosedForRepo(property.Repo, thisRepoStats)
+	owner := types.RepoOwner(property)
+	github.StatsForRepo(owner, property.Repo, thisRepoStats)
+	github.OpenItemsForRepo(owner, property.Repo, thisRepoStats)
+	github.RecentlyClosedForRepo(owner, property.Repo, thisRepoStats)
 
 }

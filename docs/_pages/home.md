@@ -89,11 +89,11 @@ header:
      hx-swap="outerHTML">
   <div class="tile-grid" aria-hidden="true">
     {% comment %}
-      12 properties, the first two spanning two columns like the hub tiles, so
+      14 properties (site.data.arc42_sites), the first two spanning two columns like the hub tiles, so
       the grid the skeleton draws is the grid that arrives. Each placeholder
       carries a band block of its own, because the real tile does.
     {% endcomment %}
-    {% for tile in (1..12) %}
+    {% for tile in (1..site.data.arc42_sites.size) %}
     <div class="tile-skeleton{% if tile <= 2 %} tile-skeleton--hub{% endif %}">
       <span class="tile-skeleton__band"></span>
       <span class="tile-skeleton__body">

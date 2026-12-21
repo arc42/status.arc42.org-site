@@ -526,6 +526,8 @@
    an ADR. The template is besides a repository rather than a site, and has
    never had a masthead to take a colour from.
    white on #5a6a70 (--status-muted) ......................... 5.63:1 AA */
+[data-site="systems42.org"],
+[data-site="docs.systems42.org"],
 [data-site="meta.arc42.org"],
 [data-site="arc42-template"],
 [data-site="examples.arc42.org"] {
@@ -593,6 +595,8 @@ a.tile__band:focus-visible .tile__site {
 
 /* the unregistered properties say "unregistered" in a way that is not a colour,
    so it cannot be mistaken for a signature: a hairline underscore, not a hue */
+.tile[data-site="systems42.org"] .tile__band,
+.tile[data-site="docs.systems42.org"] .tile__band,
 .tile[data-site="meta.arc42.org"] .tile__band,
 .tile[data-site="arc42-template"] .tile__band,
 .tile[data-site="examples.arc42.org"] .tile__band {
@@ -997,6 +1001,8 @@ a.tile__band:focus-visible .tile__site {
     border-image-width: 3px 0 0 0;
 }
 
+.site-page[data-site="systems42.org"] .site-page__band,
+.site-page[data-site="docs.systems42.org"] .site-page__band,
 .site-page[data-site="meta.arc42.org"] .site-page__band,
 .site-page[data-site="arc42-template"] .site-page__band,
 .site-page[data-site="maintainers"] .site-page__band {

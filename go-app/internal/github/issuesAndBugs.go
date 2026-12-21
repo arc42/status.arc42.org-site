@@ -13,8 +13,6 @@ import (
 	"time"
 )
 
-const GithubArc42URL = "https://github.com/arc42/"
-
 const GITHUB_GRAPHQL_API_KEY_NAME = "GITHUB_API_KEY"
 
 // GitHubQueryInterval determines how many minutes to minimally wait prior to calling the external API again
@@ -168,7 +166,7 @@ func humanAgo(t time.Time) string {
 // with more than 50 open issues (or 50 open PRs) could hide an old unlabelled
 // one beyond that page. The arc42 repos are far below this today; the largest
 // has 19 open issues.
-func OpenItemsForRepo(repoName string, stats *types.RepoStatsType) {
+func OpenItemsForRepo(owner, repoName string, stats *types.RepoStatsType) {
 	client := initGitHubGraphQLClient()
 	if client == nil {
 		log.Error().Msgf("GitHub client initialization failed for repo %s - API key not available", repoName)
@@ -177,7 +175,7 @@ func OpenItemsForRepo(repoName string, stats *types.RepoStatsType) {
 
 	var query openItemsQuery
 	variables := map[string]interface{}{
-		"owner": githubv4.String("arc42"),
+		"owner": githubv4.String(owner),
 		"repo":  githubv4.String(repoName),
 	}
 
@@ -231,7 +229,7 @@ func OpenItemsForRepo(repoName string, stats *types.RepoStatsType) {
 // RecentlyClosedForRepo lists the most recently closed issues and pull requests
 // (capped at MaxClosedStored), merged from the two connections and re-sorted by
 // the time they actually closed.
-func RecentlyClosedForRepo(repoName string, stats *types.RepoStatsType) {
+func RecentlyClosedForRepo(owner, repoName string, stats *types.RepoStatsType) {
 	client := initGitHubGraphQLClient()
 	if client == nil {
 		log.Error().Msgf("GitHub client initialization failed for repo %s - API key not available", repoName)
@@ -240,7 +238,7 @@ func RecentlyClosedForRepo(repoName string, stats *types.RepoStatsType) {
 
 	var query closedItemsQuery
 	variables := map[string]interface{}{
-		"owner": githubv4.String("arc42"),
+		"owner": githubv4.String(owner),
 		"repo":  githubv4.String(repoName),
 	}
 
@@ -300,7 +298,7 @@ func initGitHubGraphQLClient() *githubv4.Client {
 
 }
 
-func StatsForRepo(thisSite string, stats *types.RepoStatsType) {
+func StatsForRepo(owner, thisSite string, stats *types.RepoStatsType) {
 
 	// Initialize GitHub GraphQL client
 	client := initGitHubGraphQLClient()
@@ -314,7 +312,7 @@ func StatsForRepo(thisSite string, stats *types.RepoStatsType) {
 
 	// Fill in these variables with the appropriate values
 	variables := map[string]interface{}{
-		"owner": githubv4.String("arc42"),
+		"owner": githubv4.String(owner),
 		"repo":  githubv4.String(thisSite),
 	}
 

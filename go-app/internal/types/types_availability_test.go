@@ -90,3 +90,48 @@ func TestProbePathIsAbsolute(t *testing.T) {
 		}
 	}
 }
+
+// TestRepoOwnerAndURL: a property without Owner is an arc42 repository, one
+// with Owner (systems42, issue #125) links to that organisation, and a
+// property without a repository has no link at all.
+func TestRepoOwnerAndURL(t *testing.T) {
+	arc := Property{Key: "faq.arc42.org", Repo: "faq.arc42.org-site"}
+	if got := RepoOwner(arc); got != "arc42" {
+		t.Errorf("RepoOwner(no Owner) = %q, want arc42", got)
+	}
+	if got, want := RepoURL(arc), "https://github.com/arc42/faq.arc42.org-site"; got != want {
+		t.Errorf("RepoURL = %q, want %q", got, want)
+	}
+	s42 := Property{Key: "docs.systems42.org", Repo: "docs.systems42.org", Owner: "systems42-org"}
+	if got, want := RepoURL(s42), "https://github.com/systems42-org/docs.systems42.org"; got != want {
+		t.Errorf("RepoURL = %q, want %q", got, want)
+	}
+	if got := RepoURL(Property{Key: "planned.arc42.org"}); got != "" {
+		t.Errorf("RepoURL(no Repo) = %q, want empty", got)
+	}
+}
+
+// TestSystems42Declared pins the two systems42 properties: their own
+// organisation, measured but out of the arc42 traffic table, and probed.
+func TestSystems42Declared(t *testing.T) {
+	for _, key := range []string{"systems42.org", "docs.systems42.org"} {
+		var found *Property
+		for i := range Arc42properties {
+			if Arc42properties[i].Key == key {
+				found = &Arc42properties[i]
+			}
+		}
+		if found == nil {
+			t.Fatalf("%s missing from Arc42properties", key)
+		}
+		if RepoOwner(*found) != "systems42-org" {
+			t.Errorf("%s: owner %q, want systems42-org", key, RepoOwner(*found))
+		}
+		if !found.HasTraffic || found.InTable {
+			t.Errorf("%s: HasTraffic=%v InTable=%v, want measured and out of the table", key, found.HasTraffic, found.InTable)
+		}
+		if !Monitored(*found) || found.ExpectedContent != "systems42" {
+			t.Errorf("%s: must be probed for \"systems42\"", key)
+		}
+	}
+}

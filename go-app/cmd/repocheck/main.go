@@ -6,9 +6,11 @@
 //
 // Read-only. With no arguments it walks every arc42 site through
 // domain.RepoNameForSite, which also proves the site-to-repository mapping
-// against reality. With arguments it takes them as repository names:
+// against reality. With arguments it takes them as repository names, owned by
+// arc42 unless written as owner/name:
 //
 //	source ./set-api-keys.sh >/dev/null && LOGLEVEL=ERROR go run ./cmd/repocheck status.arc42.org-site canvas.arc42.org-site
+//	source ./set-api-keys.sh >/dev/null && LOGLEVEL=ERROR go run ./cmd/repocheck systems42-org/docs.systems42.org
 //
 // Scratch tool: not part of the deployed service.
 package main
@@ -31,21 +33,31 @@ func main() {
 	}
 	zerolog.SetGlobalLevel(level)
 
-	repos := os.Args[1:]
+	var repos [][2]string // owner, name
+	for _, arg := range os.Args[1:] {
+		owner, name, qualified := strings.Cut(arg, "/")
+		if !qualified {
+			owner, name = types.DEFAULT_REPO_OWNER, arg
+		}
+		repos = append(repos, [2]string{owner, name})
+	}
 	if len(repos) == 0 {
 		for _, property := range types.Arc42properties {
-			repos = append(repos, property.Repo)
+			if property.Repo != "" {
+				repos = append(repos, [2]string{types.RepoOwner(property), property.Repo})
+			}
 		}
-		fmt.Printf("no repositories given, checking all %d arc42 properties\n", len(types.Arc42properties))
+		fmt.Printf("no repositories given, checking all %d properties\n", len(repos))
 	}
 
-	for _, repo := range repos {
+	for _, r := range repos {
+		owner, repo := r[0], r[1]
 		var stats types.RepoStatsType
-		github.StatsForRepo(repo, &stats)
-		github.OpenItemsForRepo(repo, &stats)
-		github.RecentlyClosedForRepo(repo, &stats)
+		github.StatsForRepo(owner, repo, &stats)
+		github.OpenItemsForRepo(owner, repo, &stats)
+		github.RecentlyClosedForRepo(owner, repo, &stats)
 
-		fmt.Printf("\n=== %s\n", repo)
+		fmt.Printf("\n=== %s/%s\n", owner, repo)
 		fmt.Printf("    counts: %d open issues, %d bugs, %d open PRs, %d untriaged\n",
 			stats.NrOfOpenIssues, stats.NrOfOpenBugs, stats.NrOfPRs, stats.NrUntriaged)
 
