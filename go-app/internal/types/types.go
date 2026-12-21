@@ -137,11 +137,11 @@ var Arc42properties = [14]Property{
 	// live in systems42-org, hence Owner. Both sites are registered in
 	// Plausible (the API key answers for them, checked 2026-12-21) and load
 	// the snippet once systems42-org/systems42.org-site#58 and
-	// systems42-org/docs.systems42.org#1 are merged. They stay out of the
-	// traffic table so the table and its totals remain the arc42 family's;
-	// their numbers are on their subpages.
-	{Key: "systems42.org", Host: "systems42.org", Repo: "systems42.org-site", Owner: "systems42-org", HasTraffic: true, ExpectedContent: "systems42"},
-	{Key: "docs.systems42.org", Host: "docs.systems42.org", Repo: "docs.systems42.org", Owner: "systems42-org", HasTraffic: true, ExpectedContent: "systems42"},
+	// systems42-org/docs.systems42.org#1 are merged. In the traffic table
+	// and its totals (owner decision, 2026-12-21): the table now reports
+	// both brands.
+	{Key: "systems42.org", Host: "systems42.org", Repo: "systems42.org-site", Owner: "systems42-org", HasTraffic: true, InTable: true, ExpectedContent: "systems42"},
+	{Key: "docs.systems42.org", Host: "docs.systems42.org", Repo: "docs.systems42.org", Owner: "systems42-org", HasTraffic: true, InTable: true, ExpectedContent: "systems42"},
 }
 
 // DEFAULT_REPO_OWNER is the GitHub organisation a property's repository

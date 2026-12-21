@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.8.0"
+const appVersion = "1.9.0"
 
 // gitCommit is injected at build time:
 //
@@ -22,6 +22,10 @@ const appVersion = "1.8.0"
 var gitCommit = "dev"
 
 // version history
+// 1.9.0: systems42.org and docs.systems42.org join the dashboard as row 6,
+//        tiles and traffic table included (issue #125). A property can name
+//        the GitHub organisation of its repository (Property.Owner, default
+//        arc42); the systems42 repositories live in systems42-org.
 // 1.8.0: the rollup is dropped (ADR-0025): it doubled Plausible's billable
 //        events. Its queries and figures are gone; both registration blocks
 //        now ask the course site's own dashboard over twelve months. The
