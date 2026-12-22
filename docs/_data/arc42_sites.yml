@@ -20,6 +20,10 @@
 # rendering an empty frame. No token is ever invented (ADR-0002: report what
 # was measured, not what would be convenient).
 #
+# `dashboard_notice` is for a property whose dashboard is withheld on purpose:
+# the subpage shows this sentence instead of "no share link has been issued".
+# It covers the detailed dashboard only; the summary figures stay public.
+#
 # `in_table` mirrors the Go service's InTable flag and is documentation only:
 # the table is rendered by the service, not by Jekyll. It is here so this file
 # still describes the family completely.
@@ -148,6 +152,7 @@
   url: https://trainings.arc42.org
   repo: https://github.com/arc42/trainings.arc42.org-site
   hue: "dusty rose #a04c5e"
+  dashboard_notice: "We prefer not to disclose the detailed statistics of our training visits."
 
 - key: pdfminion.arc42.org
   host: pdfminion.arc42.org
@@ -173,7 +178,7 @@
 # systems42 is not an arc42 satellite: its repositories live in the
 # systems42-org organisation (Owner in types.Arc42properties). Measured and
 # in the traffic table and its totals (owner decision, 2026-12-21; issue
-# #125). No share link yet: the subpage says so instead of embedding.
+# #125).
 
 - key: systems42.org
   host: systems42.org
@@ -184,6 +189,7 @@
   url: https://systems42.org
   repo: https://github.com/systems42-org/systems42.org-site
   hue: "unregistered here — systems42 has its own brand; the tile band is neutral"
+  plausible_embed: "https://plausible.io/share/systems42.org?auth=PY8_oblxGhuun2raPyu9D&embed=true&theme=light"
 
 - key: docs.systems42.org
   host: docs.systems42.org
@@ -194,3 +200,4 @@
   url: https://docs.systems42.org
   repo: https://github.com/systems42-org/docs.systems42.org
   hue: "unregistered here — systems42 has its own brand; the tile band is neutral"
+  plausible_embed: "https://plausible.io/share/docs.systems42.org?auth=wgL2zTOdUpuDW5Bllf6FI&embed=true&theme=light"
