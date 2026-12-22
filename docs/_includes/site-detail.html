@@ -95,6 +95,14 @@
         scrolling="no" frameborder="0" loading="lazy"
         style="width: 1px; min-width: 100%; height: 1600px;"></iframe>
 <script async src="https://plausible.io/js/embed.host.js"></script>
+{% elsif s.dashboard_notice %}
+{%- comment -%}
+  Withheld on purpose, which is a different fact from "nobody made a link".
+{%- endcomment -%}
+<p class="site-page__nodata">
+  <span class="status-token status-token--unmonitored" role="img" aria-label="not disclosed"></span>
+  <span>{{ s.dashboard_notice }}</span>
+</p>
 {% else %}
 {%- comment -%}
   No share link exists for this property. An empty iframe would look like a
